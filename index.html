@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Quiz Pro | Modern Trivia Experience</title>
+    <meta name="description" content="Test your knowledge across General, Tech, Science, Sports and History categories with Neon Quiz Pro — a stunning PWA trivia experience.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icons/icon-192.png">
+    <meta name="theme-color" content="#0d0d12">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+
+        <!-- ── Header & Hamburger ── -->
+        <header class="main-header">
+            <div class="logo">
+                <span class="neon-text">NEON</span>QUIZ
+            </div>
+            <div class="header-right">
+                <span id="streak-display" class="streak-badge" aria-live="polite"></span>
+                <button class="hamburger" id="hamburger-btn" aria-label="Menu">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ── Side Navigation ── -->
+        <nav class="side-menu" id="side-menu" aria-label="Main navigation">
+            <ul class="menu-links">
+                <li><a href="#" id="nav-home" class="active">🏠 Home</a></li>
+                <li><a href="#" id="nav-leaderboard">🏆 Leaderboard</a></li>
+                <li><a href="#" id="nav-my-questions">✏️ My Questions</a></li>
+                <li><a href="#" id="nav-settings">⚙️ Settings</a></li>
+                <li><a href="#" id="nav-about">ℹ️ About</a></li>
+            </ul>
+            <div class="theme-switch-wrapper">
+                <span>Dark Mode</span>
+                <label class="switch" for="theme-toggle">
+                    <input type="checkbox" id="theme-toggle" checked>
+                    <span class="slider round"></span>
+                </label>
+            </div>
+        </nav>
+
+        <main class="content-area">
+
+            <!-- ════════════════════════════════
+                 START SCREEN
+            ════════════════════════════════ -->
+            <section id="start-screen" class="screen active">
+                <div class="glass-card welcome-card">
+                    <h1>Ready for a <span class="accent-text">Challenge?</span></h1>
+                    <p>Test your knowledge across multiple categories. Choose wisely!</p>
+
+                    <!-- Category Grid -->
+                    <div class="section-label">Choose Category</div>
+                    <div class="category-grid">
+                        <button class="category-btn" data-category="general" id="cat-general">
+                            <span class="icon">🌍</span> General
+                        </button>
+                        <button class="category-btn" data-category="tech" id="cat-tech">
+                            <span class="icon">💻</span> Tech
+                        </button>
+                        <button class="category-btn" data-category="science" id="cat-science">
+                            <span class="icon">🧪</span> Science
+                        </button>
+                        <button class="category-btn" data-category="sports" id="cat-sports">
+                            <span class="icon">⚽</span> Sports
+                        </button>
+                        <button class="category-btn" data-category="history" id="cat-history">
+                            <span class="icon">📜</span> History
+                        </button>
+                        <button class="category-btn custom-cat-btn" data-category="custom" id="cat-custom">
+                            <span class="icon">✏️</span> My Questions
+                        </button>
+                    </div>
+
+                    <!-- Difficulty -->
+                    <div class="section-label">Select Difficulty</div>
+                    <div class="difficulty-selector">
+                        <div class="difficulty-chips">
+                            <button class="chip active" data-difficulty="easy" id="diff-easy">⚡ Easy</button>
+                            <button class="chip" data-difficulty="medium" id="diff-medium">🎯 Medium</button>
+                            <button class="chip" data-difficulty="hard" id="diff-hard">💀 Hard</button>
+                        </div>
+                    </div>
+
+                    <!-- Info Row -->
+                    <div class="quiz-info-row">
+                        <div class="info-item">
+                            <span class="info-icon">❓</span>
+                            <span>5 Questions</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-icon">⏱</span>
+                            <span id="time-per-question">15s</span> per Q
+                        </div>
+                        <div class="info-item">
+                            <span class="info-icon">🔥</span>
+                            <span>Streak Bonus</span>
+                        </div>
+                    </div>
+
+                    <button id="start-quiz-btn" class="primary-btn neon-btn">START QUIZ</button>
+                </div>
+            </section>
+
+            <!-- ════════════════════════════════
+                 QUIZ SCREEN
+            ════════════════════════════════ -->
+            <section id="quiz-screen" class="screen">
+                <div class="quiz-header">
+                    <div class="progress-container">
+                        <div class="progress-info">
+                            <span id="question-number">Question 1/5</span>
+                            <span id="timer" class="timer-text">15s</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="progress-bar-fill"></div>
+                        </div>
+                    </div>
+                    <!-- Timer bar -->
+                    <div class="timer-bar-bg">
+                        <div class="timer-bar-fill" id="timer-bar-fill"></div>
+                    </div>
+                </div>
+
+                <div class="glass-card quiz-card">
+                    <h2 id="question-text">Loading question...</h2>
+                    <div class="options-container" id="options-container">
+                        <!-- Options generated via JS -->
+                    </div>
+                    <button id="next-btn" class="primary-btn neon-btn" disabled>NEXT →</button>
+                </div>
+            </section>
+
+            <!-- ════════════════════════════════
+                 RESULT SCREEN
+            ════════════════════════════════ -->
+            <section id="result-screen" class="screen">
+                <div class="glass-card result-card">
+                    <div id="result-badge" class="result-badge">🏆</div>
+                    <h2>Quiz Complete!</h2>
+                    <p id="performance-message" class="perf-msg">Great job!</p>
+
+                    <div class="result-meta">
+                        <span id="result-category" class="meta-tag">General</span>
+                        <span id="result-difficulty" class="meta-tag">Easy</span>
+                    </div>
+
+                    <div class="score-grid">
+                        <div class="score-box">
+                            <div class="score-num" id="final-score">0</div>
+                            <div class="score-label">Correct</div>
+                        </div>
+                        <div class="score-divider">/</div>
+                        <div class="score-box">
+                            <div class="score-num" id="total-questions">5</div>
+                            <div class="score-label">Total</div>
+                        </div>
+                    </div>
+
+                    <div class="bonus-row">
+                        <span>⚡ Bonus Points: <strong id="bonus-score">0</strong></span>
+                        <span>🔥 Max Streak: <strong id="max-streak-display">0</strong></span>
+                    </div>
+                    <div class="total-points-row">
+                        🏅 Total Score: <span id="final-total-score" class="total-pts">0</span>
+                    </div>
+
+                    <div class="answer-breakdown" id="answer-breakdown"></div>
+
+                    <div class="result-actions">
+                        <button id="restart-btn" class="primary-btn neon-btn">🔄 PLAY AGAIN</button>
+                        <button id="home-btn" class="secondary-btn">🏠 HOME</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ════════════════════════════════
+                 LEADERBOARD SCREEN
+            ════════════════════════════════ -->
+            <section id="leaderboard-screen" class="screen">
+                <div class="glass-card">
+                    <div class="screen-header">
+                        <h2>🏆 Leaderboard</h2>
+                        <button class="icon-btn" id="lb-back-btn" aria-label="Back">✕</button>
+                    </div>
+                    <p class="section-desc">Your top 10 scores across all categories.</p>
+                    <div id="leaderboard-list" class="leaderboard-list"></div>
+                    <button id="clear-leaderboard-btn" class="secondary-btn danger-btn">🗑 Clear All Scores</button>
+                </div>
+            </section>
+
+            <!-- ════════════════════════════════
+                 SETTINGS SCREEN
+            ════════════════════════════════ -->
+            <section id="settings-screen" class="screen">
+                <div class="glass-card">
+                    <div class="screen-header">
+                        <h2>⚙️ Settings</h2>
+                        <button class="icon-btn" id="settings-back-btn" aria-label="Back">✕</button>
+                    </div>
+                    <div class="settings-list">
+                        <div class="setting-row">
+                            <div>
+                                <div class="setting-name">Sound Effects</div>
+                                <div class="setting-desc">Toggle quiz sound effects</div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="setting-sound" checked>
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                        <div class="setting-row">
+                            <div>
+                                <div class="setting-name">Animations</div>
+                                <div class="setting-desc">Reduce motion if preferred</div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="setting-animations" checked>
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <button id="save-settings-btn" class="primary-btn neon-btn">💾 Save Settings</button>
+                </div>
+            </section>
+
+            <!-- ════════════════════════════════
+                 ABOUT SCREEN
+            ════════════════════════════════ -->
+            <section id="about-screen" class="screen">
+                <div class="glass-card">
+                    <div class="screen-header">
+                        <h2>ℹ️ About</h2>
+                        <button class="icon-btn" id="about-back-btn" aria-label="Back">✕</button>
+                    </div>
+                    <div class="about-content">
+                        <div class="about-logo"><span class="neon-text">NEON</span>QUIZ</div>
+                        <p class="about-version">Version 2.0 — PWA Edition</p>
+                        <p>A high-speed, neon-powered trivia quiz PWA. Challenge yourself across 5 categories and 3 difficulty levels. Build streaks for bonus points and top the leaderboard!</p>
+                        <div class="about-features">
+                            <div class="about-feature">🎯 5 Categories</div>
+                            <div class="about-feature">💀 3 Difficulty Levels</div>
+                            <div class="about-feature">🔥 Streak Bonuses</div>
+                            <div class="about-feature">🏆 Local Leaderboard</div>
+                            <div class="about-feature">📱 Installable PWA</div>
+                            <div class="about-feature">🔊 Sound Effects</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ════════════════════════════════
+                 MY QUESTIONS SCREEN
+            ════════════════════════════════ -->
+            <section id="my-questions-screen" class="screen">
+                <div class="glass-card">
+                    <div class="screen-header">
+                        <h2>✏️ My Questions</h2>
+                        <button class="icon-btn" id="mq-back-btn" aria-label="Back">✕</button>
+                    </div>
+                    <p class="section-desc">Add your own questions and play a custom quiz!</p>
+
+                    <!-- Add Question Form -->
+                    <div class="add-question-form" id="add-question-form">
+                        <div class="form-group">
+                            <label class="form-label" for="q-text">Question</label>
+                            <textarea id="q-text" class="form-input form-textarea" placeholder="Enter your question here…" rows="2"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Answer Options <span class="form-hint">(select the correct one)</span></label>
+                            <div class="options-form-grid">
+                                <div class="option-form-row">
+                                    <input type="radio" name="correct-opt" id="radio-0" value="0" class="correct-radio">
+                                    <label for="opt-0" class="opt-radio-label" aria-hidden="true">A</label>
+                                    <input type="text" id="opt-0" class="form-input opt-input" placeholder="Option A">
+                                    <label for="radio-0" class="correct-check" title="Mark as correct">✓</label>
+                                </div>
+                                <div class="option-form-row">
+                                    <input type="radio" name="correct-opt" id="radio-1" value="1" class="correct-radio">
+                                    <label for="opt-1" class="opt-radio-label" aria-hidden="true">B</label>
+                                    <input type="text" id="opt-1" class="form-input opt-input" placeholder="Option B">
+                                    <label for="radio-1" class="correct-check" title="Mark as correct">✓</label>
+                                </div>
+                                <div class="option-form-row">
+                                    <input type="radio" name="correct-opt" id="radio-2" value="2" class="correct-radio">
+                                    <label for="opt-2" class="opt-radio-label" aria-hidden="true">C</label>
+                                    <input type="text" id="opt-2" class="form-input opt-input" placeholder="Option C">
+                                    <label for="radio-2" class="correct-check" title="Mark as correct">✓</label>
+                                </div>
+                                <div class="option-form-row">
+                                    <input type="radio" name="correct-opt" id="radio-3" value="3" class="correct-radio">
+                                    <label for="opt-3" class="opt-radio-label" aria-hidden="true">D</label>
+                                    <input type="text" id="opt-3" class="form-input opt-input" placeholder="Option D">
+                                    <label for="radio-3" class="correct-check" title="Mark as correct">✓</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="add-q-error" class="form-error" style="display:none;"></div>
+                        <button id="add-question-btn" class="primary-btn neon-btn">➕ ADD QUESTION</button>
+                    </div>
+
+                    <!-- Saved Questions List -->
+                    <div class="saved-questions-header">
+                        <span class="section-label" style="margin:0;">Saved Questions</span>
+                        <span id="custom-q-count" class="q-count-badge">0</span>
+                    </div>
+                    <div id="custom-questions-list" class="custom-questions-list"></div>
+                    <button id="play-custom-btn" class="primary-btn neon-btn" style="margin-top:1.2rem;" disabled>🎮 PLAY CUSTOM QUIZ</button>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Animated background blobs -->
+        <div class="bg-blur-circles" aria-hidden="true">
+            <div class="circle circle-1"></div>
+            <div class="circle circle-2"></div>
+            <div class="circle circle-3"></div>
+        </div>
+
+        <!-- Toast notification -->
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(() => console.log('Service Worker Registered'))
+                    .catch(err => console.log('SW Registration Failed', err));
+            });
+        }
+    </script>
+</body>
+</html>
